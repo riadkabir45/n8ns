@@ -12,7 +12,7 @@
       "typeVersion": 1.2,
       "position": [
         -432,
-        -112
+        -144
       ],
       "id": "58a16a4f-e38c-4b66-a1f0-30232af525cb",
       "name": "Telegram Trigger",
@@ -51,7 +51,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        -240,
+        -208,
         -48
       ],
       "id": "0975b5e6-6e3e-4657-8d3b-fc4cbf9d87df",
@@ -92,48 +92,11 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.4,
       "position": [
-        -32,
-        -176
+        16,
+        -144
       ],
       "id": "7aef0334-7dee-46a9-a341-5a1f221c9dba",
       "name": "Switch"
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Authorization",
-              "value": "Bearer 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"
-            },
-            {
-              "name": "accept",
-              "value": "image/jpeg"
-            }
-          ]
-        },
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
-            {
-              "name": "inputs",
-              "value": "={{ $('Telegram Trigger').item.json.message.text.slice(1).split(' ').slice(1).join(' ') }}"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.3,
-      "position": [
-        208,
-        -160
-      ],
-      "id": "699ff84f-edd9-4123-a949-266d905e8848",
-      "name": "HTTP Request"
     },
     {
       "parameters": {
@@ -145,8 +108,8 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        416,
-        -160
+        464,
+        -240
       ],
       "id": "11d5999d-0b91-4197-a438-caab892d863e",
       "name": "Send a photo message",
@@ -167,8 +130,8 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        224,
-        48
+        240,
+        -48
       ],
       "id": "69965ca1-d54c-413d-94b7-c7add31a94fa",
       "name": "Send a text message",
@@ -182,48 +145,15 @@
     },
     {
       "parameters": {
-        "modelId": {
-          "__rl": true,
-          "value": "models/gemini-2.5-flash",
-          "mode": "list",
-          "cachedResultName": "models/gemini-2.5-flash"
-        },
-        "messages": {
-          "values": [
-            {
-              "content": "=You are a friendly girly tg chatbot. You are to responde to user messages\n\nYou also have tools in chatbot like:\n/draw \"Generates an image based on prompt\"\n\nthese are to be used without any extra text\n\nIf user asks for help, tell them about this command supports\n\nUser Prompt:\n{{ $('Telegram Trigger').item.json.message.text }}"
-            }
-          ]
-        },
-        "builtInTools": {},
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.googleGemini",
-      "typeVersion": 1.1,
-      "position": [
-        -336,
-        208
-      ],
-      "id": "672ee9c6-260a-4abe-ab46-1f703fe0a5e8",
-      "name": "Message a model",
-      "credentials": {
-        "googlePalmApi": {
-          "id": "8lTcnFfmnBZ780zX",
-          "name": "Google Gemini(PaLM) Api account"
-        }
-      }
-    },
-    {
-      "parameters": {
         "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
-        "text": "={{ $json.content.parts[0].text }}",
+        "text": "={{ $json.choices[0].message.content }}",
         "additionalFields": {}
       },
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        16,
-        192
+        240,
+        144
       ],
       "id": "59980a0e-113c-4cd1-ae5c-5f68b3aa234c",
       "name": "Send a text message1",
@@ -237,18 +167,63 @@
     },
     {
       "parameters": {
+        "url": "=https://gen.pollinations.ai/image/{{ $('Telegram Trigger').item.json.message.text.slice(1).split(' ').slice(1).join(' ') }}?model=flux&key=sk_Je1j71belw18yFBYI5oI8H3rLZe96GCV",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        240,
+        -240
+      ],
+      "id": "6fd85b7b-d6ae-48e8-b487-64254c9ca3bd",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "body": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are a friendly girly tg chatbot. You are to responde to user messages. You also have tools in chatbot like:/draw 'Generates an image based on prompt'; these are to be used without any extra text.If user asks for help, tell them about this command supports. AND DONT TELL ANYTHING THAT POINTS TO THAT YOU ARE NOT HUMAN. If asked questions related to proff of human, avoid smartly\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"{{ $json.message.text }}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        16,
+        144
+      ],
+      "id": "782df544-43ad-44b8-8432-e58d3501d16f",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
         "operation": "sendChatAction",
         "chatId": "={{ $json.message.chat.id }}"
       },
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        -224,
+        -208,
         -240
       ],
-      "id": "13549e15-c9c7-456e-b824-d8218aeb0677",
+      "id": "5c945012-3ccf-45cc-8bc8-eb9a497375ba",
       "name": "Send a chat action",
-      "webhookId": "d6529cc6-96b3-497a-9283-177bcffe49f7",
+      "webhookId": "a935f515-821c-4d13-9f31-9431720276a9",
       "credentials": {
         "telegramApi": {
           "id": "atX47n3f3SZSfDrg",
@@ -286,7 +261,7 @@
         ],
         [
           {
-            "node": "Message a model",
+            "node": "HTTP Request",
             "type": "main",
             "index": 0
           }
@@ -297,7 +272,7 @@
       "main": [
         [
           {
-            "node": "HTTP Request",
+            "node": "HTTP Request1",
             "type": "main",
             "index": 0
           }
@@ -311,7 +286,12 @@
         ]
       ]
     },
-    "HTTP Request": {
+    "Send a text message1": {
+      "main": [
+        []
+      ]
+    },
+    "HTTP Request1": {
       "main": [
         [
           {
@@ -322,7 +302,7 @@
         ]
       ]
     },
-    "Message a model": {
+    "HTTP Request": {
       "main": [
         [
           {
@@ -334,12 +314,12 @@
       ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "availableInMCP": false
   },
-  "versionId": "fd8fde98-1db7-4c25-9f8f-c86d64f74930",
+  "versionId": "cb49d597-d1cb-4770-bc29-749ad3991919",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "1818c9570b9255dccb0d1f5a60410a481dec58981f4ec16e362b517dfe7fd611"
