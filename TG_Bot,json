@@ -1,0 +1,349 @@
+{
+  "name": "TG Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -432,
+        -112
+      ],
+      "id": "58a16a4f-e38c-4b66-a1f0-30232af525cb",
+      "name": "Telegram Trigger",
+      "webhookId": "3cc8ab86-6751-4f18-aa80-75e72ee0d7d5",
+      "credentials": {
+        "telegramApi": {
+          "id": "atX47n3f3SZSfDrg",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "3f689669-5fcf-402b-ac69-a96ca28a7f6e",
+              "leftValue": "={{ $json.message.text[0] }}",
+              "rightValue": "/",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -240,
+        -48
+      ],
+      "id": "0975b5e6-6e3e-4657-8d3b-fc4cbf9d87df",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Telegram Trigger').item.json.message.text.slice(1).split(' ')[0] }}",
+                    "rightValue": "draw",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "b15b6724-7de4-4bc9-b4f6-c5ce4e0623e1"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -32,
+        -176
+      ],
+      "id": "7aef0334-7dee-46a9-a341-5a1f221c9dba",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            },
+            {
+              "name": "accept",
+              "value": "image/jpeg"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "inputs",
+              "value": "={{ $('Telegram Trigger').item.json.message.text.slice(1).split(' ').slice(1).join(' ') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        208,
+        -160
+      ],
+      "id": "699ff84f-edd9-4123-a949-266d905e8848",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "sendPhoto",
+        "chatId": "={{ $json.message.chat.id }}",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        416,
+        -160
+      ],
+      "id": "11d5999d-0b91-4197-a438-caab892d863e",
+      "name": "Send a photo message",
+      "webhookId": "74820dd9-89d3-46f9-97c1-024c82feb8ad",
+      "credentials": {
+        "telegramApi": {
+          "id": "atX47n3f3SZSfDrg",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=The following action \"{{$('Telegram Trigger').item.json.message.text.slice(1).split(' ')[0]}}\" is not valid!",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        48
+      ],
+      "id": "69965ca1-d54c-413d-94b7-c7add31a94fa",
+      "name": "Send a text message",
+      "webhookId": "e25493c7-9069-4451-b397-4ed1c2a3b25b",
+      "credentials": {
+        "telegramApi": {
+          "id": "atX47n3f3SZSfDrg",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a friendly girly tg chatbot. You are to responde to user messages\n\nYou also have tools in chatbot like:\n/draw \"Generates an image based on prompt\"\n\nthese are to be used without any extra text\n\nIf user asks for help, tell them about this command supports\n\nUser Prompt:\n{{ $('Telegram Trigger').item.json.message.text }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -336,
+        208
+      ],
+      "id": "672ee9c6-260a-4abe-ab46-1f703fe0a5e8",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "8lTcnFfmnBZ780zX",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.content.parts[0].text }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        16,
+        192
+      ],
+      "id": "59980a0e-113c-4cd1-ae5c-5f68b3aa234c",
+      "name": "Send a text message1",
+      "webhookId": "e25493c7-9069-4451-b397-4ed1c2a3b25b",
+      "credentials": {
+        "telegramApi": {
+          "id": "atX47n3f3SZSfDrg",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendChatAction",
+        "chatId": "={{ $json.message.chat.id }}"
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -224,
+        -240
+      ],
+      "id": "13549e15-c9c7-456e-b824-d8218aeb0677",
+      "name": "Send a chat action",
+      "webhookId": "d6529cc6-96b3-497a-9283-177bcffe49f7",
+      "credentials": {
+        "telegramApi": {
+          "id": "atX47n3f3SZSfDrg",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a chat action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Send a photo message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "fd8fde98-1db7-4c25-9f8f-c86d64f74930",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1818c9570b9255dccb0d1f5a60410a481dec58981f4ec16e362b517dfe7fd611"
+  },
+  "id": "bvTO2_s3FbncnG9GR6au0",
+  "tags": []
+}
